@@ -5,7 +5,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
+  url      = "file:./dev.db"
 }
 
 model Account {
@@ -49,6 +49,8 @@ model User {
   ocrScans          OcrScan[] // ← ADD THIS LINE
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+
+  chats             Chat[]
 }
 
 model VerificationToken {
@@ -70,4 +72,16 @@ model OcrScan {
   
   @@index([userId])
   @@index([createdAt])
+}
+
+model Chat {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message     String
+  response    String
+  createdAt   DateTime @default(now())
+  sessionId   String?  // optional for grouping chats
+
+  @@index([userId])
 }

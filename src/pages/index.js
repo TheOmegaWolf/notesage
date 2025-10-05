@@ -84,6 +84,7 @@ export default function Home() {
         <div style={{ color: '#e6e9ef' }}>
           Welcome, <strong>{session.user?.name || session.user?.email}</strong>
         </div>
+        <Link href="/history" className="text-blue-400 hover:underline">Chat History</Link>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
           {!session.user?.twoFactorEnabled && (
             <Link href="/settings/2fa" style={{

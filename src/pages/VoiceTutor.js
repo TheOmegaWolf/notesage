@@ -18,6 +18,22 @@ export default function VoiceTutorPage() {
   const waveSurfer = useRef(null);
   const chatEndRef = useRef(null);
   const recognitionRef = useRef(null);
+  useEffect(() => {
+    if (sessionId) {
+      fetch(`/api/chat/session?sessionId=${sessionId}`)
+        .then((res) => res.json())
+        .then((data) => setMessages(data.chats))
+        .catch(console.error);
+    }
+    if (!sessionId) return;
+    const loadSessionChats = async () => {
+      const res = await fetch(`/api/chat/session?sessionId=${sessionId}`);
+      const data = await res.json();
+      setMessages(data.chats || []);
+    };
+    loadSessionChats();
+  }, [sessionId]);
+
 
   const voices = [
     { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Bella (Female)' },
@@ -31,7 +47,7 @@ export default function VoiceTutorPage() {
 
   useEffect(() => {
     const notesContext = sessionStorage.getItem('notesContext');
-    
+
     if (!notesContext) {
       router.push('/analyze');
       return;
@@ -39,9 +55,9 @@ export default function VoiceTutorPage() {
 
     setContext(notesContext);
     setMessages([
-      { 
-        sender: 'tutor', 
-        text: "Hello! I've reviewed your notes. I'm here to help you understand the material better. What would you like to know?" 
+      {
+        sender: 'tutor',
+        text: "Hello! I've reviewed your notes. I'm here to help you understand the material better. What would you like to know?"
       }
     ]);
 
@@ -58,7 +74,7 @@ export default function VoiceTutorPage() {
   useEffect(() => {
     if (audioUrl && waveformRef.current) {
       if (waveSurfer.current) waveSurfer.current.destroy();
-      
+
       waveSurfer.current = WaveSurfer.create({
         container: waveformRef.current,
         waveColor: '#3498db',
@@ -70,7 +86,7 @@ export default function VoiceTutorPage() {
       });
 
       waveSurfer.current.load(audioUrl);
-      
+
       waveSurfer.current.on('finish', () => {
         setIsPlaying(false);
       });
@@ -149,11 +165,11 @@ export default function VoiceTutorPage() {
 
   const playSpeech = async (text) => {
     try {
-      const res = await axios.post('/api/speak', { 
-        text, 
-        voiceId: selectedVoice 
+      const res = await axios.post('/api/speak', {
+        text,
+        voiceId: selectedVoice
       }, { responseType: 'arraybuffer' });
-      
+
       const blob = new Blob([res.data], { type: 'audio/mpeg' });
       const url = URL.createObjectURL(blob);
       setAudioUrl(url);
@@ -177,20 +193,20 @@ export default function VoiceTutorPage() {
         `student: ${input}`
       ].join('\n');
 
-      const res = await axios.post('/api/explain', { 
-        question: input, 
-        context: conversationContext 
+      const res = await axios.post('/api/explain', {
+        question: input,
+        context: conversationContext
       });
-      
+
       const reply = res.data.output;
       setMessages(prev => [...prev, { sender: 'tutor', text: reply }]);
-      
+
       await playSpeech(reply);
     } catch (error) {
       console.error('Error:', error);
-      setMessages(prev => [...prev, { 
-        sender: 'tutor', 
-        text: 'Sorry, I encountered an error. Please try again.' 
+      setMessages(prev => [...prev, {
+        sender: 'tutor',
+        text: 'Sorry, I encountered an error. Please try again.'
       }]);
     } finally {
       setLoading(false);
@@ -205,28 +221,28 @@ export default function VoiceTutorPage() {
   };
 
   return (
-    <div style={{ 
-      maxWidth: '900px', 
-      margin: '20px auto', 
-      padding: '20px', 
+    <div style={{
+      maxWidth: '900px',
+      margin: '20px auto',
+      padding: '20px',
       fontFamily: 'Arial, sans-serif',
       height: 'calc(100vh - 40px)',
       display: 'flex',
       flexDirection: 'column'
     }}>
-      <div style={{ 
-        textAlign: 'center', 
+      <div style={{
+        textAlign: 'center',
         marginBottom: '15px',
         paddingBottom: '15px',
         borderBottom: '2px solid #3498db'
       }}>
         <h1 style={{ color: '#2c3e50', margin: '0 0 5px 0' }}>AI Voice Tutor</h1>
         <p style={{ color: '#7f8c8d', margin: '0 0 10px 0' }}>Ask questions using voice or text</p>
-        
+
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
           <label style={{ color: '#34495e', fontSize: '14px', fontWeight: 'bold' }}>Voice:</label>
-          <select 
-            value={selectedVoice} 
+          <select
+            value={selectedVoice}
             onChange={(e) => setSelectedVoice(e.target.value)}
             style={{
               padding: '5px 10px',
@@ -243,16 +259,16 @@ export default function VoiceTutorPage() {
         </div>
       </div>
 
-      <div style={{ 
-        flex: 1, 
-        overflowY: 'auto', 
+      <div style={{
+        flex: 1,
+        overflowY: 'auto',
         padding: '20px',
         backgroundColor: '#f5f5f5',
         borderRadius: '8px',
         marginBottom: '15px'
       }}>
         {messages.map((msg, i) => (
-          <div 
+          <div
             key={i}
             style={{
               display: 'flex',
@@ -286,8 +302,8 @@ export default function VoiceTutorPage() {
       </div>
 
       {audioUrl && (
-        <div style={{ 
-          marginBottom: '15px', 
+        <div style={{
+          marginBottom: '15px',
           padding: '15px',
           backgroundColor: '#fff',
           borderRadius: '8px',
